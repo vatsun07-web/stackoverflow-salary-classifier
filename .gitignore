@@ -1,0 +1,15 @@
+# Large model artifacts - reproducible by re-running notebooks
+artifacts/05_best_model.joblib
+artifacts/04_model_rf.joblib
+
+# Data (empty locally, but ignore just in case kagglehub ever caches here)
+data/
+
+# Jupyter / Python housekeeping
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Report build scratch (keep the final PDF, ignore the conversion script's temp output if any)
+Report/.ipynb_checkpoints/

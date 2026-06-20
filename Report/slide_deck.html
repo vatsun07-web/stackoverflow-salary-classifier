@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Science Salary Modeling - Slide Deck</title>
+    <style>
+        :root {
+            --bg-page: #090d16;
+            --bg-slide: #111827;
+            --bg-card: #1f2937;
+            --bg-card-hover: #374151;
+            --border-color: #334155;
+            --accent-emerald: #10b981;
+            --accent-indigo: #6366f1;
+            --accent-amber: #f59e0b;
+            --accent-rose: #ef4444;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-dark: #cbd5e1;
+            --font-stack: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-stack); -webkit-font-smoothing: antialiased; }
+        body { background-color: var(--bg-page); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 1.5rem 1rem; }
+
+        /* App Toolbar */
+        .toolbar {
+            background: rgba(17, 24, 39, 0.8); backdrop-filter: blur(10px); border: 1px solid var(--border-color);
+            padding: 0.75rem 1.5rem; border-radius: 9999px; display: flex; align-items: center; gap: 1.5rem; margin-bottom: 2rem; z-index: 100;
+        }
+        .btn { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); padding: 0.5rem 1rem; border-radius: 9999px; cursor: pointer; font-weight: 600; font-size: 0.85rem; transition: all 0.2s; }
+        .btn:hover { background: var(--bg-card-hover); border-color: var(--accent-emerald); }
+        .btn.active { background: var(--accent-emerald); color: #000; border-color: var(--accent-emerald); }
+        .slide-counter { font-family: monospace; font-size: 0.95rem; color: var(--accent-emerald); font-weight: 700; }
+
+        /* Layout Modes */
+        .deck-container { display: flex; justify-content: center; width: 100%; max-width: 1400px; gap: 2rem; }
+        .deck-container.single-mode .slide { display: none; }
+        .deck-container.single-mode .slide.active { display: flex; }
+        .deck-container.grid-mode { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 380px)); justify-content: center; }
+
+        /* 4:5 Slide Architecture */
+        .slide {
+            aspect-ratio: 4 / 5; width: 100%; max-width: 440px; background: var(--bg-slide);
+            border: 1px solid #212e46; border-radius: 20px; padding: 2.75rem 2.25rem; display: flex; flex-direction: column;
+            justify-content: space-between; position: relative; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.7);
+        }
+
+        /* Slide Content Wrapper to perfectly center short content */
+        .slide-content { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+
+        .section-tag { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.15em; color: var(--text-muted); font-weight: 700; display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; }
+        .section-tag::before { content: ''; display: inline-block; width: 7px; height: 7px; background: var(--accent-emerald); border-radius: 50%; }
+        
+        .headline { font-size: 1.6rem; font-weight: 800; line-height: 1.3; color: var(--text-main); letter-spacing: -0.025em; margin: 0.75rem 0; }
+        .subtext { font-size: 0.95rem; line-height: 1.6; color: var(--text-dark); }
+        .big-stat { font-size: 4.25rem; font-weight: 900; line-height: 1; color: var(--accent-emerald); letter-spacing: -0.04em; margin: 0.5rem 0; }
+
+        /* Infographic & Card UI elements */
+        .card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.25rem; margin-top: 1rem; }
+        .card-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent-emerald); font-weight: 700; margin-bottom: 0.5rem; }
+
+        /* Funnel & Nodes */
+        .funnel-box { background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: 8px; padding: 1rem; text-align: center; margin: 0.5rem 0;}
+        .funnel-arrow { text-align: center; color: var(--accent-emerald); font-size: 1.25rem; line-height: 0.5; }
+        .timeline-step { display: flex; gap: 1rem; margin-top: 1rem; align-items: center; }
+        .step-node { width: 36px; height: 36px; border-radius: 50%; background: var(--bg-card); border: 2px solid var(--border-color); display: flex; align-items: center; justify-content: center; font-weight: bold; font-family: monospace;}
+        .step-node.glow { border-color: var(--accent-emerald); background: rgba(16, 185, 129, 0.1); color: var(--accent-emerald); }
+
+        /* Bar Chart Styles */
+        .bar-row { display: flex; align-items: center; justify-content: space-between; font-size: 0.65rem; margin-bottom: 6px; }
+        .bar-label { width: 45%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-main); }
+        .bar-track { flex-grow: 1; margin: 0 8px; height: 10px; background: rgba(255,255,255,0.05); border-radius: 5px; }
+        .bar-fill { height: 100%; background: var(--text-muted); border-radius: 5px; }
+        .bar-val { font-family: monospace; color: var(--text-dark); width: 35px; text-align: right; font-weight: bold;}
+        
+        .bar-row.highlight-emerald .bar-label { font-weight: bold; color: var(--accent-emerald); }
+        .bar-row.highlight-emerald .bar-fill { background: var(--accent-emerald); box-shadow: 0 0 8px rgba(16,185,129,0.3); }
+        .bar-row.highlight-emerald .bar-val { color: var(--accent-emerald); }
+
+        .bar-row.highlight-rose .bar-label { font-weight: bold; color: var(--accent-rose); }
+        .bar-row.highlight-rose .bar-fill { background: var(--accent-rose); box-shadow: 0 0 8px rgba(239,68,68,0.3); }
+        .bar-row.highlight-rose .bar-val { color: var(--accent-rose); }
+
+        /* Slide Footer */
+        .slide-footer { display: flex; justify-content: space-between; align-items: flex-end; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.05); font-size: 0.85rem; color: var(--text-muted); margin-top: auto; }
+        .slide-num { font-family: monospace; font-weight: 600; color: var(--accent-emerald); }
+
+        /* PRINT OVERRIDES FOR A4 FULL PAGE FIT */
+        @media print {
+            @page { size: A4 portrait; margin: 0; }
+            html { font-size: 20px !important; }
+            body, html { background: var(--bg-slide) !important; padding: 0 !important; margin: 0 !important; width: 100% !important; height: 100% !important; }
+            .toolbar { display: none !important; }
+            .deck-container { display: block !important; width: 100% !important; gap: 0 !important; }
+            .slide { 
+                display: flex !important; width: 210mm !important; height: 297mm !important; max-width: none !important; margin: 0 !important; border: none !important; border-radius: 0 !important; box-shadow: none !important; 
+                page-break-after: always !important; break-after: page !important; page-break-inside: avoid !important; break-inside: avoid !important;
+                padding: 25mm 20mm !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
+            }
+            svg { max-width: 100% !important; height: auto !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="toolbar">
+        <button class="btn" id="prevBtn" onclick="navigate(-1)">← Prev</button>
+        <span class="slide-counter" id="counter">Slide 01 / 12</span>
+        <button class="btn" id="nextBtn" onclick="navigate(1)">Next →</button>
+        <div style="height: 20px; width: 1px; background: var(--border-color);"></div>
+        <button class="btn active" id="viewToggle" onclick="toggleView()">Grid View</button>
+    </div>
+
+    <main class="deck-container single-mode" id="deck">
+
+        <div class="slide active">
+            <div class="slide-content">
+                <div class="section-tag">DATA SCIENCE SALARY MODELING</div>
+                <div class="big-stat" style="margin-top: 1.5rem;">49,191</div>
+                <div class="headline" style="font-size: 1.7rem;">Of 12 learning methods analyzed, bootcamps ranked <span style="color: var(--accent-rose);">dead last</span> in median pay.</div>
+                
+                <div style="background: var(--bg-card); padding: 0.6rem 1rem; border-radius: 99px; border: 1px solid var(--border-color); font-size: 0.8rem; color: var(--text-dark); display: flex; align-items: center; gap: 0.5rem; margin-top: 2rem; width: max-content;">
+                    <span style="display: inline-block; width: 8px; height: 8px; background: var(--accent-emerald); border-radius: 50%;"></span>
+                    Data Source: Stack Overflow Annual Developer Survey 2025
+                </div>
+            </div>
+            <div class="slide-footer"><span>Executive Summary</span><span class="slide-num">01/12</span></div>
+        </div>
+
+        <div class="slide">
+            <div class="slide-content">
+                <div class="section-tag">DATA QUALITY PHASE</div>
+                <div class="headline" style="font-size: 1.45rem;">Filtered 49,191 raw responses to 20,252 Professional Developers to remove noise.</div>
+                
+                <div style="margin-top: 1.5rem;">
+                    <div class="funnel-box" style="border-color: #334155;">
+                        <span style="font-family:monospace; color: var(--text-muted);">RAW DATASET</span>
+                        <div style="font-size: 1.5rem; font-weight: bold;">49,191 Responses</div>
+                    </div>
+                    <div class="funnel-arrow">↓</div>
+                    <div class="funnel-box" style="background: rgba(16, 185, 129, 0.05); border-color: var(--accent-emerald);">
+                        <span style="font-family:monospace; color: var(--accent-emerald);">PROFESSIONAL COHORT</span>
+                        <div style="font-size: 1.8rem; font-weight: 900; color: var(--accent-emerald);">20,252 Developers</div>
+                    </div>
+                </div>
+
+                <div class="card" style="border-color: var(--border-color); border-left: 4px solid var(--accent-amber);">
+                    <div class="card-title" style="color: var(--accent-amber);">Decision Table: Outlier Logic</div>
+                    <div style="display: flex; justify-content: space-between; font-family: monospace; font-size: 0.85rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 0.5rem; margin-bottom: 0.5rem;">
+                        <span style="color: var(--text-muted);">FLOOR</span>
+                        <span style="color: var(--text-main); font-weight: 600;">$1k Minimum</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-family: monospace; font-size: 0.85rem;">
+                        <span style="color: var(--text-muted);">CAP</span>
+                        <span style="color: var(--text-main); font-weight: 600;">Q3 + 3×IQR</span>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-footer"><span>Data Scrubbing Methodology</span><span class="slide-num">02/12</span></div>
+        </div>
+
+        <div class="slide">
+            <div class="slide-content">
+                <div class="section-tag">TIER CONSTRUCTION</div>
+                <div class="headline" style="font-size: 1.5rem;">Target variables engineered at the P33 and P66 percentiles for a perfectly balanced model.</div>
+                
+                <div style="display: flex; flex-direction: column; gap: 0.6rem; margin-top: 1.5rem;">
+                    <div style="background: rgba(239, 68, 68, 0.08); border: 1px solid var(--accent-rose); padding: 1rem; border-radius: 8px;">
+                        <div style="display: flex; justify-content: space-between; font-weight: bold; align-items: center;">
+                            <div>
+                                <span style="color: var(--accent-rose); display: block;">LOW TIER</span>
+                                <span style="font-size: 0.7rem; font-family: monospace; color: var(--text-muted);">0 - P33</span>
+                            </div>
+                            <span style="font-family: monospace; font-size: 1.1rem;">&lt; $55,687</span>
+                        </div>
+                    </div>
+                    <div style="background: rgba(245, 158, 11, 0.08); border: 1px solid var(--accent-amber); padding: 1rem; border-radius: 8px;">
+                        <div style="display: flex; justify-content: space-between; font-weight: bold; align-items: center;">
+                            <div>
+                                <span style="color: var(--accent-amber); display: block;">MID TIER</span>
+                                <span style="font-size: 0.7rem; font-family: monospace; color: var(--text-muted);">P33 - P66</span>
+                            </div>
+                            <span style="font-family: monospace; font-size: 1.1rem;">$55.6k - $104k</span>
+                        </div>
+                    </div>
+                    <div style="background: rgba(16, 185, 129, 0.12); border: 2px solid var(--accent-emerald); padding: 1.1rem 1rem; border-radius: 8px;">
+                        <div style="display: flex; justify-content: space-between; font-weight: 900; font-size: 1.1rem; align-items: center;">
+                            <div>
+                                <span style="color: var(--accent-emerald); display: block;">HIGH TIER</span>
+                                <span style="font-size: 0.7rem; font-family: monospace; color: var(--text-muted); font-weight: normal;">P66 - P100</span>
+                            </div>
+                            <span style="font-family: monospace; font-size: 1.2rem;">&gt; $104,015</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-footer"><span>Target Variable Architecture</span><span class="slide-num">03/12</span></div>
+        </div>
+
+        <div class="slide">
+            <div class="slide-content">
+                <div class="section-tag">EDA FINDING #1: THE BOOTCAMP GAP</div>
+                <div class="headline" style="font-size: 1.35rem;">The 58% Gap: $33K (Bootcamp) vs $79K (Blogs/Podcasts).</div>
+                
+                <div style="display: flex; flex-direction: column; margin-top: 1rem;">
+                    
+                    <div class="bar-row">
+                        <div class="bar-label">Other (please specify)</div>
+                        <div class="bar-track"><div class="bar-fill" style="width: 100%; background: #475569;"></div></div>
+                        <div class="bar-val">$79K</div>
+                    </div>
+                    
+                    <div class="bar-row highlight-emerald">
+                        <div class="bar-label">Blogs, Vids & Podcasts</div>
+                        <div class="bar-track"><div class="bar-fill" style="width: 100%;"></div></div>
+                        <div class="bar-val">$79K</div>
+                    </div>
+                    
+                    <div class="bar-row">
+                        <div class="bar-label">Books / Physical media</div>
+                        <div class="bar-track"><div class="bar-fill" style="width: 98.7%; background: #475569;"></div></div>
+                        <div class="bar-val">$78K</div>
+                    </div>
+                    
+                    <div class="bar-row">
+                        <div class="bar-label">Games or challenges</div>
+                        <div class="bar-track"><div class="bar-fill" style="width: 97.4%; background: #475569;"></div></div>
+                        <div class="bar-val">$77K</div>
+                    </div>
+                    
+                    <div class="bar-row">
+                        <div class="bar-label">Colleague / On-the-job</div>
+                        <div class="bar-track"><div class="bar-fill" style="width: 97.4%; background: #475569;"></div></div>
+                        <div class="bar-val">$77K</div>
+                    </div>
+                    
+                    <div class="bar-row">
+                        <div class="bar-label">Other online resources</div>
+                        <div class="bar-track"><div class="bar-fill" style="width: 94.9%; background: #475569;"></div></div>
+                        <div class="bar-val">$75K</div>
+                    </div>
+                    
+                    <div class="bar-row">
+                        <div class="bar-label">Technical documentation</div>
+                        <div class="bar-track"><div class="bar-fill" style="width: 94.9%; background: #475569;"></div></div>
+                        <div class="bar-val">$75K</div>
+                    </div>
+
+                    <div class="bar-row">
+                        <div class="bar-label">AI CodeGen tools</div>
+                        <div class="bar-track"><div class="bar-fill" style="width: 94.9%; background: #475569;"></div></div>
+                        <div class="bar-val">$75K</div>
+                    </div>
+
+                    <div class="bar-row">
+                        <div class="bar-label">Stack Overflow</div>
+                        <div class="bar-track"><div class="bar-fill" style="width: 93.6%; background: #475569;"></div></div>
+                        <div class="bar-val">$74K</div>
+                    </div>
+
+                    <div class="bar-row">
+                        <div class="bar-label">Videos (generic)</div>
+                        <div class="bar-track"><div class="bar-fill" style="width: 88.6%; background: #475569;"></div></div>
+                        <div class="bar-val">$70K</div>
+                    </div>
+
+                    <div class="bar-row">
+                        <div class="bar-label">Online Courses / Certs</div>
+                        <div class="bar-track"><div class="bar-fill" style="width: 81%; background: #475569;"></div></div>
+                        <div class="bar-val">$64K</div>
+                    </div>
+
+                    <div class="bar-row">
+                        <div class="bar-label">School (University)</div>
+                        <div class="bar-track"><div class="bar-fill" style="width: 50.6%; background: #475569;"></div></div>
+                        <div class="bar-val">$40K</div>
+                    </div>
+
+                    <div class="bar-row highlight-rose">
+                        <div class="bar-label">Coding Bootcamp</div>
+                        <div class="bar-track"><div class="bar-fill" style="width: 41.7%;"></div></div>
+                        <div class="bar-val">$33K</div>
+                    </div>
+                </div>
+
+                <div class="subtext" style="font-size: 0.75rem; margin-top: 1rem; color: var(--text-muted); line-height: 1.4;">
+                    *Note: Bootcampers are skewed heavily toward Year-1 entry level, whereas blog/podcast consumers correlate with veteran self-directed learners.
+                </div>
+            </div>
+            <div class="slide-footer"><span>Exploratory Data Analysis</span><span class="slide-num">04/12</span></div>
+        </div>
+
+        <div class="slide">
+            <div class="slide-content">
+                <div class="section-tag">EDA FINDING #2: THE TIMELINE MYTH</div>
+                <div class="headline" style="font-size: 1.4rem;">High earners spend <span style="color: var(--accent-emerald);">25% longer</span> in the pre-professional phase.</div>
+                
+                <div style="margin-top: 0.5rem;">
+                    <div class="subtext" style="font-size: 0.85rem; color: var(--text-dark); margin-bottom: 0.5rem;">
+                        It is an investment, not a delay. Median years coding to reach tier:
+                    </div>
+                    
+                    <div class="timeline-step" style="margin-top: 0;">
+                        <div class="step-node" style="width: 30px; height: 30px; font-size: 0.8rem;">4y</div>
+                        <div>
+                            <div style="font-weight:bold; color: var(--text-dark); font-size: 0.85rem;">Low Tier</div>
+                            <div class="subtext" style="font-size: 0.75rem;">Faster ramp-up into production.</div>
+                        </div>
+                    </div>
+
+                    <div style="width: 2px; height: 15px; background: var(--border-color); margin-left: 14px; position: relative;">
+                        <span style="position: absolute; left: 15px; top: 0px; font-size: 0.65rem; color: var(--text-muted); width: max-content;">+ 1 Year Investment Gap</span>
+                    </div>
+
+                    <div class="timeline-step" style="margin-top:0;">
+                        <div class="step-node glow" style="width: 34px; height: 34px; margin-left: -2px; font-size: 0.8rem;">5y</div>
+                        <div>
+                            <div style="font-weight:900; color: var(--accent-emerald); font-size: 0.85rem;">High Tier</div>
+                            <div class="subtext" style="font-size: 0.75rem;">Extended pure study/hobbyist phase before turning pro.</div>
+                        </div>
+                    </div>
+
+                    <svg viewBox="0 0 400 160" style="width: 100%; height: auto; margin-top: 0.75rem; overflow: visible;">
+                        <line x1="50" y1="140" x2="380" y2="140" stroke="#334155"></line>
+                        
+                        <line x1="120" y1="115" x2="350" y2="115" stroke="rgba(239, 68, 68, 0.4)" stroke-dasharray="4,4" stroke-width="1.5"></line>
+                        <line x1="120" y1="95" x2="350" y2="95" stroke="rgba(16, 185, 129, 0.4)" stroke-dasharray="4,4" stroke-width="1.5"></line>
+
+                        <g transform="translate(100, 0)">
+                            <line x1="30" y1="60" x2="30" y2="140" stroke="#ef4444" stroke-width="1.5"></line>
+                            <rect x="10" y="100" width="40" height="30" fill="rgba(239, 68, 68, 0.2)" stroke="#ef4444" stroke-width="1.5"></rect>
+                            <line x1="10" y1="115" x2="50" y2="115" stroke="#ef4444" stroke-width="2"></line>
+                            <text x="30" y="155" font-size="11" fill="#ef4444" font-weight="bold" text-anchor="middle">Low</text>
+                            <circle cx="30" cy="40" r="1.5" fill="#94a3b8"></circle>
+                            <circle cx="30" cy="20" r="1.5" fill="#94a3b8"></circle>
+                        </g>
+
+                        <g transform="translate(200, 0)">
+                            <line x1="30" y1="50" x2="30" y2="140" stroke="#f59e0b" stroke-width="1.5"></line>
+                            <rect x="10" y="85" width="40" height="40" fill="rgba(245, 158, 11, 0.2)" stroke="#f59e0b" stroke-width="1.5"></rect>
+                            <line x1="10" y1="95" x2="50" y2="95" stroke="#f59e0b" stroke-width="2"></line>
+                            <text x="30" y="155" font-size="11" fill="#f59e0b" font-weight="bold" text-anchor="middle">Mid</text>
+                            <circle cx="30" cy="30" r="1.5" fill="#94a3b8"></circle>
+                            <circle cx="30" cy="15" r="1.5" fill="#94a3b8"></circle>
+                        </g>
+
+                        <g transform="translate(300, 0)">
+                            <line x1="30" y1="40" x2="30" y2="140" stroke="#10b981" stroke-width="1.5"></line>
+                            <rect x="10" y="80" width="40" height="45" fill="rgba(16, 185, 129, 0.2)" stroke="#10b981" stroke-width="1.5"></rect>
+                            <line x1="10" y1="95" x2="50" y2="95" stroke="#10b981" stroke-width="2"></line>
+                            <text x="30" y="155" font-size="11" fill="#10b981" font-weight="bold" text-anchor="middle">High</text>
+                            <circle cx="30" cy="25" r="1.5" fill="#94a3b8"></circle>
+                            <circle cx="30" cy="5" r="1.5" fill="#94a3b8"></circle>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+            <div class="slide-footer"><span>Exploratory Data Analysis</span><span class="slide-num">05/12</span></div>
+        </div>
+
+        <div class="slide">
+            <div class="slide-content">
+                <div class="section-tag">EDA FINDING #3: THE ACCESSIBLE DOOR</div>
+                <div class="headline" style="font-size: 1.45rem;">Which high-earning roles don't care about your CS Degree?</div>
+                
+                <div style="display: flex; align-items: center; gap: 1rem; margin-top: 1.25rem;">
+                    <div style="background: rgba(245, 158, 11, 0.1); border: 2px solid var(--accent-amber); border-radius: 12px; padding: 0.75rem 1rem; text-align: center; min-width: 130px; flex-shrink: 0;">
+                        <div style="font-size: 1.8rem; font-weight: 900; color: var(--accent-amber);">35.6%</div>
+                        <div style="font-size: 0.65rem; font-family: monospace; color: var(--text-dark);">NON-DEGREE EARNERS</div>
+                    </div>
+                    <div class="subtext" style="font-size: 0.95rem;">
+                        <strong>(429 respondents)</strong> are <strong>Full-Stack Developers</strong>.
+                    </div>
+                </div>
+
+                <div class="card" style="border-left: 3px solid var(--accent-rose); padding: 1rem;">
+                    <div class="card-title" style="color: var(--accent-rose);">The Degree Lock</div>
+                    <div class="subtext" style="font-size: 0.85rem;">Contrast this with specialized disciplines like <strong>Embedded Systems</strong> (only 21 non-degree respondents), which remain fiercely credential-gated.</div>
+                </div>
+            </div>
+            <div class="slide-footer"><span>Credential Reliance Breakdown</span><span class="slide-num">06/12</span></div>
+        </div>
+
+        <div class="slide" style="justify-content: center; text-align: center; background: radial-gradient(circle at center, #1e293b 0%, #111827 85%);">
+            <div class="slide-content">
+                <div class="section-tag" style="justify-content: center;">THE ML PIVOT</div>
+                <div class="headline" style="font-size: 1.8rem; margin: 1rem 0; line-height: 1.3;">
+                    A Choice, Not an Accident.
+                </div>
+                <div class="subtext" style="font-size: 1.05rem; margin-bottom: 2rem;">
+                    XGBoost scored mathematically higher (0.834), but <span style="color: var(--accent-emerald); font-weight: bold;">Random Forest (0.832)</span> was selected for its superior explainability.
+                </div>
+                
+                <div style="display: flex; justify-content: center; gap: 1rem;">
+                    <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; padding: 0.75rem; min-width: 90px;">
+                        <div style="font-size: 1.25rem; font-weight: bold; color: var(--accent-emerald);">475</div>
+                        <div style="font-size: 0.6rem; font-family: monospace; color: var(--text-muted); margin-top: 4px;">TREES</div>
+                    </div>
+                    <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; padding: 0.75rem; min-width: 90px;">
+                        <div style="font-size: 1.25rem; font-weight: bold; color: var(--accent-emerald);">Optuna</div>
+                        <div style="font-size: 0.6rem; font-family: monospace; color: var(--text-muted); margin-top: 4px;">TUNED</div>
+                    </div>
+                    <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; padding: 0.75rem; min-width: 90px;">
+                        <div style="font-size: 1.25rem; font-weight: bold; color: var(--accent-emerald);">64</div>
+                        <div style="font-size: 0.6rem; font-family: monospace; color: var(--text-muted); margin-top: 4px;">FEATURES</div>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-footer" style="position: absolute; bottom: 2.75rem; left: 2.25rem; right: 2.25rem;">
+                <span>Algorithmic Feature Extraction</span><span class="slide-num">07/12</span>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="slide-content">
+                <div class="section-tag">MODEL PERFORMANCE</div>
+                <div class="headline" style="font-size: 1.5rem;">Overall ROC-AUC of 0.84.</div>
+                
+                <div class="subtext" style="font-size: 0.95rem; margin-top: 1rem;">
+                    The Mid-tier recall (0.59) reflects the "geometry" of percentile binning—it is a transition band where profiles naturally overlap. 
+                </div>
+
+                <div class="card" style="background: #0f172a; border-color: #334155;">
+                    <div style="font-size: 0.7rem; font-family: monospace; color: var(--text-muted); margin-bottom: 0.75rem;">CONFUSION MATRIX SUMMARY</div>
+                    
+                    <div style="display:flex; flex-direction:column; gap:0.6rem;">
+                        <div style="display: flex; align-items: center; justify-content: space-between;">
+                            <span style="font-size: 0.85rem; color: var(--text-dark);">Low ↔ Mid Errors</span>
+                            <span style="font-family: monospace; color: var(--accent-amber);">Expected Fade</span>
+                        </div>
+                        <div style="height: 1px; background: rgba(255,255,255,0.05);"></div>
+                        <div style="display: flex; align-items: center; justify-content: space-between;">
+                            <span style="font-size: 0.85rem; color: var(--text-dark);">Mid ↔ High Errors</span>
+                            <span style="font-family: monospace; color: var(--accent-amber);">Expected Fade</span>
+                        </div>
+                        <div style="height: 1px; background: rgba(255,255,255,0.05);"></div>
+                        <div style="display: flex; align-items: center; justify-content: space-between;">
+                            <span style="font-size: 0.85rem; font-weight: bold; color: var(--text-main);">Low ↔ High Errors</span>
+                            <span style="font-family: monospace; color: var(--accent-emerald); font-weight: bold;">Near Zero</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-footer"><span>Validation Diagnostics</span><span class="slide-num">08/12</span></div>
+        </div>
+
+        <div class="slide">
+            <div class="slide-content">
+                <div class="section-tag">SHAP REVEAL: GEOGRAPHY</div>
+                <div class="headline" style="font-size: 1.4rem;">Region: North America (+0.123) is twice as predictive as work experience (+0.062).</div>
+                
+                <div style="display: flex; flex-direction: column; margin-top: 1.5rem;">
+                    
+                    <div class="bar-row highlight-emerald">
+                        <div class="bar-label">Region: North America</div>
+                        <div class="bar-track"><div class="bar-fill" style="width: 100%;"></div></div>
+                        <div class="bar-val">0.123</div>
+                    </div>
+                    
+                    <div class="bar-row">
+                        <div class="bar-label">WorkExp_capped</div>
+                        <div class="bar-track"><div class="bar-fill" style="width: 50.4%; background: #60a5fa;"></div></div>
+                        <div class="bar-val">0.062</div>
+                    </div>
+                    
+                    <div class="bar-row">
+                        <div class="bar-label">YearsCode_capped</div>
+                        <div class="bar-track"><div class="bar-fill" style="width: 41.1%; background: #60a5fa;"></div></div>
+                        <div class="bar-val">0.051</div>
+                    </div>
+                    
+                    <div class="bar-row">
+                        <div class="bar-label">OrgSize_ord</div>
+                        <div class="bar-track"><div class="bar-fill" style="width: 18.2%; background: #475569;"></div></div>
+                        <div class="bar-val">0.022</div>
+                    </div>
+                    
+                    <div class="bar-row">
+                        <div class="bar-label">Region: Eastern Europe</div>
+                        <div class="bar-track"><div class="bar-fill" style="width: 15.9%; background: #475569;"></div></div>
+                        <div class="bar-val">0.020</div>
+                    </div>
+                    
+                    <div class="bar-row">
+                        <div class="bar-label">RemoteWork_ord</div>
+                        <div class="bar-track"><div class="bar-fill" style="width: 14.3%; background: #475569;"></div></div>
+                        <div class="bar-val">0.018</div>
+                    </div>
+                    
+                    <div class="bar-row">
+                        <div class="bar-label">Lang_PHP</div>
+                        <div class="bar-track"><div class="bar-fill" style="width: 12.9%; background: #475569;"></div></div>
+                        <div class="bar-val">0.016</div>
+                    </div>
+
+                    <div class="bar-row">
+                        <div class="bar-label">Region: South Asia</div>
+                        <div class="bar-track"><div class="bar-fill" style="width: 12.8%; background: #475569;"></div></div>
+                        <div class="bar-val">0.016</div>
+                    </div>
+
+                    <div class="bar-row">
+                        <div class="bar-label">Region: Latin America</div>
+                        <div class="bar-track"><div class="bar-fill" style="width: 12.5%; background: #475569;"></div></div>
+                        <div class="bar-val">0.015</div>
+                    </div>
+
+                    <div class="bar-row">
+                        <div class="bar-label">Region: Western Europe</div>
+                        <div class="bar-track"><div class="bar-fill" style="width: 11.9%; background: #475569;"></div></div>
+                        <div class="bar-val">0.015</div>
+                    </div>
+                </div>
+            </div>
+            <div class="slide-footer"><span>Global SHAP Explainer (Top 10)</span><span class="slide-num">09/12</span></div>
+        </div>
+
+        <div class="slide">
+            <div class="slide-content">
+                <div class="section-tag">THE EXPERIENCE PLATEAU</div>
+                <div class="headline" style="font-size: 1.5rem;">Tenure compounds hard for 15 years, then hits a hard plateau at 20–25 years.</div>
+                
+                <div style="margin-top: 1.5rem; background: var(--bg-card); padding: 1.5rem 1rem 1rem 1rem; border-radius: 12px; border: 1px solid var(--border-color);">
+                    <svg viewBox="0 0 250 110" style="width: 100%; height: auto; overflow: visible;">
+                        <line x1="25" y1="90" x2="235" y2="90" stroke="#334155" stroke-dasharray="2"></line>
+                        <line x1="25" y1="20" x2="235" y2="20" stroke="#334155" stroke-dasharray="2"></line>
+                        
+                        <path d="M 25 90 C 70 85, 110 30, 160 22 C 190 18, 210 20, 235 20" fill="none" stroke="#10b981" stroke-width="4" stroke-linecap="round"></path>
+                        
+                        <circle cx="25" cy="90" r="4" fill="#94a3b8"></circle>
+                        <text x="18" y="107" fill="#94a3b8" font-size="9" font-family="monospace">0yr</text>
+                        
+                        <circle cx="160" cy="22" r="5" fill="#f59e0b"></circle>
+                        <text x="140" y="8" fill="#f59e0b" font-size="9" font-weight="bold" font-family="monospace">15-20yr Wall</text>
+
+                        <circle cx="235" cy="20" r="4" fill="#94a3b8"></circle>
+                        <text x="215" y="107" fill="#94a3b8" font-size="9" font-family="monospace">25yr+</text>
+                    </svg>
+                </div>
+
+                <div class="subtext" style="font-size: 0.85rem; margin-top: 1.25rem;">
+                    Once you survive two decades in tech, moving to a higher-tier zip code matters mathematically more than adding Year 21 to your CV.
+                </div>
+            </div>
+            <div class="slide-footer"><span>SHAP Partial Dependence</span><span class="slide-num">10/12</span></div>
+        </div>
+
+        <div class="slide" style="background: radial-gradient(circle at top right, rgba(16, 185, 129, 0.15) 0%, #111827 70%); border-color: #1c3d33; justify-content: center; text-align: center;">
+            <div class="slide-content">
+                <div class="headline" style="color: #f97316; font-size: 2rem; font-weight: 900; margin-top: 2rem; line-height: 1.3;">
+                    "The path in matters vastly less than staying in."
+                </div>
+                <div class="subtext" style="font-size: 1.15rem; font-weight: 600; margin-top: 2rem; color: var(--text-main);">
+                    Tenure and geography write the base salary; <br>your tech stack merely edits the typos.
+                </div>
+            </div>
+            <div class="slide-footer" style="position: absolute; bottom: 2.75rem; left: 2.25rem; right: 2.25rem;">
+                <span>Macro Career Strategy</span><span class="slide-num">11/12</span>
+            </div>
+        </div>
+
+        <div class="slide" style="background: #090d16;">
+            <div class="slide-content">
+                <div class="section-tag">METHODOLOGY & CODE</div>
+                <div class="headline" style="font-size: 1.8rem;">Fully Open Source. <br>Inspect the pipeline.</div>
+                
+                <div class="card" style="background: #0f172a; border-color: var(--accent-emerald); margin-top: 2rem;">
+                    <div style="font-size: 0.7rem; color: var(--accent-emerald); font-family: monospace;">GITHUB REPOSITORY</div>
+                    <div style="font-size: 0.85rem; font-weight: 600; margin-top: 8px; word-break: break-all; color: #fff;">
+                        github.com/vatsun07-web/<br>stackoverflow-salary-classifier
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem;">
+                    <span style="font-size: 0.75rem; background:#1e293b; padding: 6px 12px; border-radius: 4px; font-family:monospace; color: var(--text-main);">6-Notebook CRISP-DM Pipeline</span>
+                    <span style="font-size: 0.75rem; background:#1e293b; padding: 6px 12px; border-radius: 4px; font-family:monospace; color: var(--text-main);">Optuna Hyperparameter Automation</span>
+                    <span style="font-size: 0.75rem; background:#1e293b; padding: 6px 12px; border-radius: 4px; font-family:monospace; color: var(--text-main);">SHAP Explainer Diagnostics</span>
+                </div>
+            </div>
+
+            <div style="border-top: 1px solid #1e293b; padding-top: 1.25rem;">
+                <div style="font-weight: bold; font-size: 1.1rem;">Seiha Vat</div>
+                <div style="font-size: 0.85rem; color: var(--text-muted);">Data Scientist • Advanced Analytics & ML</div>
+                <div style="font-family: monospace; font-size: 0.75rem; color: var(--accent-emerald); margin-top: 0.5rem;">12/12</div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        let currentSlide = 0; const slides = document.querySelectorAll('.slide'); const deck = document.getElementById('deck'); const counter = document.getElementById('counter'); const viewToggle = document.getElementById('viewToggle'); let isGridMode = false;
+        function updateUI() { if (isGridMode) { counter.textContent = `All ${slides.length} Slides`; return; } slides.forEach((slide, idx) => { slide.classList.toggle('active', idx === currentSlide); }); counter.textContent = `Slide ${String(currentSlide + 1).padStart(2, '0')} / ${slides.length}`; document.getElementById('prevBtn').disabled = currentSlide === 0; document.getElementById('nextBtn').disabled = currentSlide === slides.length - 1; }
+        function navigate(dir) { if (isGridMode) toggleView(); currentSlide = Math.max(0, Math.min(slides.length - 1, currentSlide + dir)); updateUI(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        function toggleView() { isGridMode = !isGridMode; deck.className = isGridMode ? 'deck-container grid-mode' : 'deck-container single-mode'; viewToggle.textContent = isGridMode ? 'Single View' : 'Grid View'; viewToggle.classList.toggle('active', !isGridMode); updateUI(); }
+        window.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') navigate(1); if (e.key === 'ArrowLeft') navigate(-1); }); updateUI();
+    </script>
+</body>
+</html>
